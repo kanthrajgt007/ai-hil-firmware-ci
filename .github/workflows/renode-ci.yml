@@ -24,13 +24,13 @@ jobs:
         run: pytest test_hil.py -v
 
   renode-simulation:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Update apt package lists
         run: sudo apt-get update
-      - uses: antmicro/renode-test-action@v5
+      - uses: antmicro/renode-test-action@main
         with:
-          renode-revision: 'v1.16.0'
+          renode-revision: 'master'
           tests-to-run: 'tests/**/*.robot'
           artifacts-path: 'renode-artifacts'
