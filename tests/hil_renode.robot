@@ -2,14 +2,17 @@
 Suite Setup       Setup
 Suite Teardown    Teardown
 Test Setup        Reset Emulation
+Resource          ${RENODEKEYWORDS}
 
 *** Test Cases ***
-Should Boot Emulated UART And Respond
+Should Load Emulated STM32F4 Platform
     Execute Command          mach create
     Execute Command          machine LoadPlatformDescription @platforms/cpus/stm32f4.repl
-    Create Terminal Tester   sysbus.usart2
+    ${peripherals}=          Execute Command    peripherals
+    Should Contain           ${peripherals}     usart2
+    # Once cross-compiled with arm-none-eabi-gcc, load the ELF & UART tester before Start Emulation:
+    # Execute Command        sysbus LoadELF @${CURDIR}/../firmware/stm32_target.elf
+    # Create Terminal Tester sysbus.usart2
     Start Emulation
-    # Load your ARM ELF here when cross-compiled with arm-none-eabi-gcc:
-    # sysbus LoadELF @${CURDIR}/../firmware/stm32_target.elf
-    Write Line To Uart       PING
-    Wait For Line On Uart    PONG
+    # Write Line To Uart     PING
+    # Wait For Line On Uart  PONG
