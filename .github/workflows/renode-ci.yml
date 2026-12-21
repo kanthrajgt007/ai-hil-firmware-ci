@@ -1,0 +1,34 @@
+name: Renode HIL & Pytest CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  pytest-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y gcc gdb cppcheck
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pytest
+      - name: Static analysis & build
+        run: |
+          cppcheck --enable=warning firmware/main.c
+          gcc -g -O0 -o firmware/target.elf firmware/main.c
+      - name: Run HIL Pytest suite
+        run: pytest test_hil.py -v
+
+  renode-simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: antmicro/renode-test-action@v5
+        with:
+          renode-revision: 'master'
+          tests-to-run: 'tests/**/*.robot'
+          artifacts-path: 'renode-artifacts'
