@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdint.h>
 
-#define SIMULATE_BUG 1  // Set to 0 after AI agent patches the firmware
+#define SIMULATE_BUG 0  // Set to 0 after AI agent patches the firmware
 
 static int current_mode = 0;
 
