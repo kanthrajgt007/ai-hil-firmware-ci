@@ -27,10 +27,20 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare environment
+      - name: Install ARM toolchain & prepare artifacts
         run: |
           sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
           mkdir -p renode-artifacts
+      - name: Cross-compile bare-metal STM32F4 firmware
+        run: |
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -O0 -g -ffreestanding -nostdlib \
+            -T firmware/stm32f4.ld firmware/stm32_main.c -o firmware/stm32_target.elf
+      - name: Upload compiled ARM ELF artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: stm32-firmware-elf
+          path: firmware/stm32_target.elf
       - uses: antmicro/renode-test-action@v5
         with:
           renode-revision: 'v1.16.0'
